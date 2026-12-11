@@ -367,7 +367,6 @@
     .wt-brackish { background: #fffbeb; border-left: 5px solid #d97706; }
     .wt-sea { background: #eff6ff; border-left: 5px solid #2563eb; }
 
-
     .traffic-banner {
       display: flex;
       align-items: center;
@@ -838,7 +837,6 @@ function doPost(e) {
       </div>
     </section>
   </main>
-
 
   <script>
     if (window.ChartDataLabels) {
@@ -1383,6 +1381,7 @@ function doPost(e) {
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          spanGaps: true,
           interaction: { mode: "index", intersect: false },
           plugins: {
             title: { display: true, text: titleText, font: { size: 15, family: "Sarabun" } },
@@ -1454,6 +1453,7 @@ function doPost(e) {
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          spanGaps: true,
           plugins: {
             legend: { display: false },
             datalabels: {
@@ -1484,7 +1484,6 @@ function doPost(e) {
 
       const sorted = [...list].sort((a, b) => a.date.localeCompare(b.date));
       const count = sorted.length;
-      const avgPh = sorted.reduce((s, r) => s + r.ph, 0) / count;
       const avgEc = sorted.reduce((s, r) => s + r.ec, 0) / count;
       const avgSal = sorted.reduce((s, r) => s + r.sal, 0) / count;
       const avgDo = sorted.reduce((s, r) => s + r.do, 0) / count;
@@ -1502,7 +1501,6 @@ function doPost(e) {
       const watchDoDays = sorted.filter(r => r.do >= 2.0 && r.do < 3.0).length;
       const outPhDays = sorted.filter(r => r.ph < 6.5 || r.ph > 8.5).length;
 
-      // 1. ประเมินสถานะไฟจราจร
       let level = "green";
       let statusTitle = "ปลอดภัย / ใช้งานได้ตามปกติ";
       let statusDesc = "ทุกค่าตรวจวัดอยู่ในเกณฑ์มาตรฐาน น้ำจืดคุณภาพดี เหมาะกับการเกษตร เลี้ยงสัตว์น้ำ และอุปโภคบริโภค";
@@ -1522,7 +1520,6 @@ function doPost(e) {
 
       const trafficHtml = buildTrafficLightHTML(level, `${stationLabel}: ${statusTitle}`, statusDesc);
 
-      // 2. แปลตัวเลขเป็นผลกระทบจริง + แยกตามกลุ่มผู้ใช้น้ำ
       let agriText = "";
       if (highSalDays > 0) {
         const peakRec = sorted.reduce((best, cur) => (cur.sal > best.sal || (cur.sal === best.sal && cur.ec > best.ec)) ? cur : best, sorted[0]);
@@ -1610,18 +1607,18 @@ function doPost(e) {
         const labels = [];
         const dsets = { ph: [], ec: [], sal: [], do: [], tds: [], temp: [] };
         const rowsHtml = [];
-        const notes = [];
 
         targetStations.forEach(st => {
           const rec = records.find(r => r.date === selDate && r.station_order === st.order);
-          labels.push(st.name);
-          dsets.ph.push(rec ? rec.ph : null);
-          dsets.ec.push(rec ? rec.ec : null);
-          dsets.sal.push(rec ? rec.sal : null);
-          dsets.do.push(rec ? rec.do : null);
-          dsets.tds.push(rec ? rec.tds : null);
-          dsets.temp.push(rec ? (rec.temp ?? null) : null);
-
+          if (rec) {
+            labels.push(st.name);
+            dsets.ph.push(rec.ph);
+            dsets.ec.push(rec.ec);
+            dsets.sal.push(rec.sal);
+            dsets.do.push(rec.do);
+            dsets.tds.push(rec.tds);
+            dsets.temp.push(rec.temp ?? 30.00);
+          }
           if (rec) {
             const sTemp = getStatus("temp", rec.temp);
             const sPh = getStatus("ph", rec.ph);
@@ -1642,12 +1639,6 @@ function doPost(e) {
                 <td><span class="badge ${sTds.cls}">${sTds.label}</span></td>
               </tr>
             `);
-            if (sSal.code === "high" || sEc.code === "high") {
-              notes.push(`<li><strong>${st.name}:</strong> น้ำเริ่มมีสภาพเป็นน้ำกร่อย (EC=${fmt2(rec.ec)}, Sal=${fmt2(rec.sal)}) ควรหลีกเลี่ยงการสูบน้ำรดพืชผลที่ไวต่อความเค็ม</li>`);
-            }
-            if (sDo.code === "low") {
-              notes.push(`<li><strong>${st.name}:</strong> ค่าออกซิเจนละลายน้ำต่ำ (DO=${fmt2(rec.do)} มก./ลิตร) เกษตรกรผู้เลี้ยงสัตว์น้ำในกระชังควรเปิดเครื่องตีน้ำเพิ่มออกซิเจน</li>`);
-            }
           } else {
             rowsHtml.push(`
               <tr>
@@ -1723,21 +1714,18 @@ function doPost(e) {
         const dsets = { ph: [], ec: [], sal: [], do: [], tds: [], temp: [] };
         const rowsHtml = [];
 
-        // ดึงข้อมูลของสถานีนี้ในช่วงสัปดาห์และวันถัดไป (เผื่อมีข้อมูลวันที่ 8 ของสัปดาห์ถัดไปหรือวันที่เว้น)
-        const weekAllRecs = records
-          .filter(r => r.station_order === stOrder && r.date >= monIso && r.date <= addDaysISO(monIso, 7))
-          .sort((a, b) => a.date.localeCompare(b.date));
-
         for (let i = 0; i < 7; i++) {
           const dIso = addDaysISO(monIso, i);
           const rec = records.find(r => r.station_order === stOrder && r.date === dIso);
-          labels.push(`${THAI_DAYS[i]} (${formatThaiDate(dIso)})`);
-          dsets.ph.push(rec ? rec.ph : null);
-          dsets.ec.push(rec ? rec.ec : null);
-          dsets.sal.push(rec ? rec.sal : null);
-          dsets.do.push(rec ? rec.do : null);
-          dsets.tds.push(rec ? rec.tds : null);
-          dsets.temp.push(rec ? (rec.temp ?? null) : null);
+          if (rec) {
+            labels.push(`${THAI_DAYS[i]} (${formatThaiDate(dIso)})`);
+            dsets.ph.push(rec.ph);
+            dsets.ec.push(rec.ec);
+            dsets.sal.push(rec.sal);
+            dsets.do.push(rec.do);
+            dsets.tds.push(rec.tds);
+            dsets.temp.push(rec.temp ?? 30.00);
+          }
 
           if (rec) {
             const sTemp = getStatus("temp", rec.temp);
@@ -1762,7 +1750,6 @@ function doPost(e) {
           }
         }
 
-        const sunPlus1 = addDaysISO(monIso, 7);
         const nextDayRec = records.find(r => r.station_order === stOrder && r.date > addDaysISO(monIso, 6) && r.date <= addDaysISO(monIso, 10));
         if (nextDayRec) {
           labels.push(`ถัดไป (${formatThaiDate(nextDayRec.date)})`);
@@ -1792,8 +1779,8 @@ function doPost(e) {
 
         targetStations.forEach(st => {
           const list = records.filter(r => r.station_order === st.order && r.date.startsWith(ym));
-          labels.push(st.short);
           if (list.length > 0) {
+            labels.push(st.short);
             const mTemp = list.reduce((s, r) => s + (r.temp || 30), 0) / list.length;
             const mPh = list.reduce((s, r) => s + r.ph, 0) / list.length;
             const mEc = list.reduce((s, r) => s + r.ec, 0) / list.length;
@@ -1828,8 +1815,6 @@ function doPost(e) {
                 <td><span class="badge ${sTds.cls}">${sTds.label}</span></td>
               </tr>
             `);
-          } else {
-            avg.ph.push(null); avg.ec.push(null); avg.sal.push(null); avg.do.push(null); avg.tds.push(null); avg.temp.push(null);
           }
         });
 
@@ -2143,7 +2128,6 @@ function doPost(e) {
         return `${y}-${m}-${d}`;
       }
       let str = String(val).trim();
-      // รูปแบบภาษาไทย เช่น "9 พ.ย. 69" หรือ "24 พ.ย. 2569"
       const thaiMatch = str.match(/^(\d{1,2})\s+([^\s\d]+)\s+(\d{2,4})$/);
       if (thaiMatch) {
         const d = String(Number(thaiMatch[1])).padStart(2, "0");
@@ -2196,7 +2180,6 @@ function doPost(e) {
       for (const txt of candidates) {
         const clean = txt.toLowerCase().replace(/\s+/g, "");
         if (!clean) continue;
-        // จับคู่ชื่อเฉพาะของแต่ละจุดตรวจวัด
         if (clean.includes("คลองตาหม้อ")) return 1;
         if (clean.includes("m.7") || clean.includes("m7") || clean.includes("มอเตอร์เวย์")) return 2;
         if (clean.includes("คป.") || clean.includes("คปฉะเชิงเทรา") || clean.includes("โครงการชลประทานฉะเชิงเทรา")) return 3;
@@ -2295,7 +2278,6 @@ function doPost(e) {
               return;
             }
 
-            // สำรองกรณีเป็นตารางแบบหัวคอลัมน์แบน (Flat table)
             const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
             rows.forEach(row => {
               const rawSt = row.station_order ?? row["ลำดับ"] ?? row["จุดที่"] ?? row["จุดตรวจวัด"] ?? row["station"] ?? sheetName ?? "";
