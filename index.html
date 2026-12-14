@@ -367,6 +367,7 @@
     .wt-brackish { background: #fffbeb; border-left: 5px solid #d97706; }
     .wt-sea { background: #eff6ff; border-left: 5px solid #2563eb; }
 
+
     .traffic-banner {
       display: flex;
       align-items: center;
@@ -838,6 +839,7 @@ function doPost(e) {
     </section>
   </main>
 
+
   <script>
     if (window.ChartDataLabels) {
       Chart.register(ChartDataLabels);
@@ -1303,7 +1305,8 @@ function doPost(e) {
           yAxisID: "ySmall",
           tension: 0.25,
           borderWidth: 2.5,
-          pointRadius: 4,
+          pointRadius: ctx => (ctx.raw === null || ctx.raw === undefined ? 0 : 4),
+          pointHoverRadius: ctx => (ctx.raw === null || ctx.raw === undefined ? 0 : 6),
           spanGaps: true
         },
         {
@@ -1315,7 +1318,8 @@ function doPost(e) {
           yAxisID: "ySmall",
           tension: 0.25,
           borderWidth: 2.5,
-          pointRadius: 4,
+          pointRadius: ctx => (ctx.raw === null || ctx.raw === undefined ? 0 : 4),
+          pointHoverRadius: ctx => (ctx.raw === null || ctx.raw === undefined ? 0 : 6),
           spanGaps: true
         },
         {
@@ -1327,7 +1331,8 @@ function doPost(e) {
           yAxisID: "ySmall",
           tension: 0.25,
           borderWidth: 2.5,
-          pointRadius: 4,
+          pointRadius: ctx => (ctx.raw === null || ctx.raw === undefined ? 0 : 4),
+          pointHoverRadius: ctx => (ctx.raw === null || ctx.raw === undefined ? 0 : 6),
           spanGaps: true
         },
         {
@@ -1339,7 +1344,8 @@ function doPost(e) {
           yAxisID: "ySmall",
           tension: 0.25,
           borderWidth: 2.5,
-          pointRadius: 4,
+          pointRadius: ctx => (ctx.raw === null || ctx.raw === undefined ? 0 : 4),
+          pointHoverRadius: ctx => (ctx.raw === null || ctx.raw === undefined ? 0 : 6),
           spanGaps: true
         },
         {
@@ -1351,7 +1357,8 @@ function doPost(e) {
           yAxisID: "yLarge",
           tension: 0.25,
           borderWidth: 2.5,
-          pointRadius: 4,
+          pointRadius: ctx => (ctx.raw === null || ctx.raw === undefined ? 0 : 4),
+          pointHoverRadius: ctx => (ctx.raw === null || ctx.raw === undefined ? 0 : 6),
           spanGaps: true
         },
         {
@@ -1363,7 +1370,8 @@ function doPost(e) {
           yAxisID: "yLarge",
           tension: 0.25,
           borderWidth: 2.5,
-          pointRadius: 4,
+          pointRadius: ctx => (ctx.raw === null || ctx.raw === undefined ? 0 : 4),
+          pointHoverRadius: ctx => (ctx.raw === null || ctx.raw === undefined ? 0 : 6),
           spanGaps: true
         }
       ];
@@ -1484,6 +1492,7 @@ function doPost(e) {
 
       const sorted = [...list].sort((a, b) => a.date.localeCompare(b.date));
       const count = sorted.length;
+      const avgPh = sorted.reduce((s, r) => s + r.ph, 0) / count;
       const avgEc = sorted.reduce((s, r) => s + r.ec, 0) / count;
       const avgSal = sorted.reduce((s, r) => s + r.sal, 0) / count;
       const avgDo = sorted.reduce((s, r) => s + r.do, 0) / count;
@@ -1501,6 +1510,7 @@ function doPost(e) {
       const watchDoDays = sorted.filter(r => r.do >= 2.0 && r.do < 3.0).length;
       const outPhDays = sorted.filter(r => r.ph < 6.5 || r.ph > 8.5).length;
 
+      // 1. ประเมินสถานะไฟจราจร
       let level = "green";
       let statusTitle = "ปลอดภัย / ใช้งานได้ตามปกติ";
       let statusDesc = "ทุกค่าตรวจวัดอยู่ในเกณฑ์มาตรฐาน น้ำจืดคุณภาพดี เหมาะกับการเกษตร เลี้ยงสัตว์น้ำ และอุปโภคบริโภค";
@@ -1520,6 +1530,7 @@ function doPost(e) {
 
       const trafficHtml = buildTrafficLightHTML(level, `${stationLabel}: ${statusTitle}`, statusDesc);
 
+      // 2. แปลตัวเลขเป็นผลกระทบจริง + แยกตามกลุ่มผู้ใช้น้ำ
       let agriText = "";
       if (highSalDays > 0) {
         const peakRec = sorted.reduce((best, cur) => (cur.sal > best.sal || (cur.sal === best.sal && cur.ec > best.ec)) ? cur : best, sorted[0]);
@@ -1607,6 +1618,7 @@ function doPost(e) {
         const labels = [];
         const dsets = { ph: [], ec: [], sal: [], do: [], tds: [], temp: [] };
         const rowsHtml = [];
+        const notes = [];
 
         targetStations.forEach(st => {
           const rec = records.find(r => r.date === selDate && r.station_order === st.order);
@@ -1639,6 +1651,12 @@ function doPost(e) {
                 <td><span class="badge ${sTds.cls}">${sTds.label}</span></td>
               </tr>
             `);
+            if (sSal.code === "high" || sEc.code === "high") {
+              notes.push(`<li><strong>${st.name}:</strong> น้ำเริ่มมีสภาพเป็นน้ำกร่อย (EC=${fmt2(rec.ec)}, Sal=${fmt2(rec.sal)}) ควรหลีกเลี่ยงการสูบน้ำรดพืชผลที่ไวต่อความเค็ม</li>`);
+            }
+            if (sDo.code === "low") {
+              notes.push(`<li><strong>${st.name}:</strong> ค่าออกซิเจนละลายน้ำต่ำ (DO=${fmt2(rec.do)} มก./ลิตร) เกษตรกรผู้เลี้ยงสัตว์น้ำในกระชังควรเปิดเครื่องตีน้ำเพิ่มออกซิเจน</li>`);
+            }
           } else {
             rowsHtml.push(`
               <tr>
@@ -1714,17 +1732,40 @@ function doPost(e) {
         const dsets = { ph: [], ec: [], sal: [], do: [], tds: [], temp: [] };
         const rowsHtml = [];
 
+        // ค้นหาข้อมูลล่าสุดของสัปดาห์ก่อนหน้า (ก่อนวันจันทร์ monIso) เพื่อใช้เป็นจุดตั้งต้นเชื่อมเส้นต่อเนื่อง
+        const prevRecs = records
+          .filter(r => r.station_order === stOrder && r.date < monIso)
+          .sort((a, b) => b.date.localeCompare(a.date));
+        const prevLatestRec = prevRecs.length > 0 ? prevRecs[0] : null;
+
+        if (prevLatestRec) {
+          labels.push(`สัปดาห์ก่อน (${formatThaiDate(prevLatestRec.date)})`);
+          dsets.ph.push(prevLatestRec.ph);
+          dsets.ec.push(prevLatestRec.ec);
+          dsets.sal.push(prevLatestRec.sal);
+          dsets.do.push(prevLatestRec.do);
+          dsets.tds.push(prevLatestRec.tds);
+          dsets.temp.push(prevLatestRec.temp ?? 30.00);
+        }
+
         for (let i = 0; i < 7; i++) {
           const dIso = addDaysISO(monIso, i);
           const rec = records.find(r => r.station_order === stOrder && r.date === dIso);
+          labels.push(`${THAI_DAYS[i]} (${formatThaiDate(dIso)})`);
           if (rec) {
-            labels.push(`${THAI_DAYS[i]} (${formatThaiDate(dIso)})`);
             dsets.ph.push(rec.ph);
             dsets.ec.push(rec.ec);
             dsets.sal.push(rec.sal);
             dsets.do.push(rec.do);
             dsets.tds.push(rec.tds);
             dsets.temp.push(rec.temp ?? 30.00);
+          } else {
+            dsets.ph.push(null);
+            dsets.ec.push(null);
+            dsets.sal.push(null);
+            dsets.do.push(null);
+            dsets.tds.push(null);
+            dsets.temp.push(null);
           }
 
           if (rec) {
@@ -1750,20 +1791,13 @@ function doPost(e) {
           }
         }
 
-        const nextDayRec = records.find(r => r.station_order === stOrder && r.date > addDaysISO(monIso, 6) && r.date <= addDaysISO(monIso, 10));
-        if (nextDayRec) {
-          labels.push(`ถัดไป (${formatThaiDate(nextDayRec.date)})`);
-          dsets.ph.push(nextDayRec.ph);
-          dsets.ec.push(nextDayRec.ec);
-          dsets.sal.push(nextDayRec.sal);
-          dsets.do.push(nextDayRec.do);
-          dsets.tds.push(nextDayRec.tds);
-          dsets.temp.push(nextDayRec.temp ?? null);
-        }
-
-        buildMultiAxisLineChart("weeklyChart", "weekly", labels, dsets, `แนวโน้มรายสัปดาห์: ${st ? st.name : ""}`);
-        summaryTableBody.innerHTML = rowsHtml.length ? rowsHtml.join("") : `<tr><td colspan="9">ไม่มีข้อมูลในสัปดาห์นี้</td></tr>`;
         const sunIso = addDaysISO(monIso, 6);
+        const chartTitle = prevLatestRec
+          ? `แนวโน้มรายสัปดาห์ (เชื่อมต่อเนื่องจาก ${formatThaiDate(prevLatestRec.date)}): ${st ? st.name : ""}`
+          : `แนวโน้มรายสัปดาห์: ${st ? st.name : ""}`;
+
+        buildMultiAxisLineChart("weeklyChart", "weekly", labels, dsets, chartTitle);
+        summaryTableBody.innerHTML = rowsHtml.length ? rowsHtml.join("") : `<tr><td colspan="9">ไม่มีข้อมูลในสัปดาห์นี้</td></tr>`;
         const weekRecords = records.filter(r => r.station_order === stOrder && r.date >= monIso && r.date <= sunIso);
         summaryContent.innerHTML = generatePublicAdvice(st ? st.name : "", `สัปดาห์ ${formatThaiDate(monIso)} – ${formatThaiDate(sunIso)}`, weekRecords);
       }
@@ -2128,6 +2162,7 @@ function doPost(e) {
         return `${y}-${m}-${d}`;
       }
       let str = String(val).trim();
+      // รูปแบบภาษาไทย เช่น "9 พ.ย. 69" หรือ "24 พ.ย. 2569"
       const thaiMatch = str.match(/^(\d{1,2})\s+([^\s\d]+)\s+(\d{2,4})$/);
       if (thaiMatch) {
         const d = String(Number(thaiMatch[1])).padStart(2, "0");
@@ -2180,6 +2215,7 @@ function doPost(e) {
       for (const txt of candidates) {
         const clean = txt.toLowerCase().replace(/\s+/g, "");
         if (!clean) continue;
+        // จับคู่ชื่อเฉพาะของแต่ละจุดตรวจวัด
         if (clean.includes("คลองตาหม้อ")) return 1;
         if (clean.includes("m.7") || clean.includes("m7") || clean.includes("มอเตอร์เวย์")) return 2;
         if (clean.includes("คป.") || clean.includes("คปฉะเชิงเทรา") || clean.includes("โครงการชลประทานฉะเชิงเทรา")) return 3;
@@ -2278,6 +2314,7 @@ function doPost(e) {
               return;
             }
 
+            // สำรองกรณีเป็นตารางแบบหัวคอลัมน์แบน (Flat table)
             const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
             rows.forEach(row => {
               const rawSt = row.station_order ?? row["ลำดับ"] ?? row["จุดที่"] ?? row["จุดตรวจวัด"] ?? row["station"] ?? sheetName ?? "";
