@@ -413,6 +413,46 @@
       border: 1px solid #bfd9ec;
       border-left: 5px solid var(--primary);
     }
+    .ref-note {
+      margin-top: 8px;
+      padding: 9px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #0b6fa4;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: #334155;
+    }
+    .ref-warn {
+      margin-top: 8px;
+      padding: 9px 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 4px solid #dc2626;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      color: #991b1b;
+    }
+    .sal-lvl-1 { background: #dcfce7; color: #166534; }
+    .sal-lvl-2 { background: #fef9c3; color: #854d0e; }
+    .sal-lvl-3 { background: #ffedd5; color: #9a3412; }
+    .sal-lvl-4 { background: #fee2e2; color: #991b1b; }
+    .target-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .target-item {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .target-item .t-name { font-size: 0.84rem; color: #0369a1; font-weight: 600; }
+    .target-item .t-val { font-size: 1.15rem; font-weight: 700; color: #0c4a6e; margin: 2px 0; }
+    .target-item .t-unit { font-size: 0.78rem; color: #475569; }
 
     .hidden { display: none !important; }
     code {
@@ -588,14 +628,14 @@ function doPost(e) {
         <button class="tab-btn" data-tab="monthly">3. กราฟรายเดือน (แยก 1 ค่า / 1 กราฟ)</button>
       </div>
 
-      <!-- แถบสีและเกณฑ์อ้างอิง -->
+      <!-- แถบสีและเกณฑ์อ้างอิง (เกณฑ์มาตรฐานคุณภาพน้ำด้านการชลประทาน 6 พารามิเตอร์ กรมชลประทาน) -->
       <div class="legend-strip">
-        <div class="legend-chip"><span class="dot" style="background:var(--c-ph)"></span><strong>pH</strong>: 6.50 – 8.50</div>
-        <div class="legend-chip"><span class="dot" style="background:var(--c-ec)"></span><strong>EC</strong>: ไม่เกิน 2,000.00 (ไมโครโม/ซม.)</div>
-        <div class="legend-chip"><span class="dot" style="background:var(--c-sal)"></span><strong>Sal</strong>: ไม่เกิน 1.00 (กรัม/ลิตร)</div>
-        <div class="legend-chip"><span class="dot" style="background:var(--c-do)"></span><strong>DO</strong>: ไม่ต่ำกว่า 2.00 (มก./ลิตร)</div>
-        <div class="legend-chip"><span class="dot" style="background:var(--c-tds)"></span><strong>TDS</strong>: ไม่เกิน 1,300.00 (มก./ลิตร)</div>
-        <div class="legend-chip"><span class="dot" style="background:var(--c-temp)"></span><strong>Temp</strong>: ไม่เกิน 40.00 °C</div>
+        <div class="legend-chip"><span class="dot" style="background:var(--c-temp)"></span><strong>Temp</strong>: ≤ 40.00 °C</div>
+        <div class="legend-chip"><span class="dot" style="background:var(--c-ph)"></span><strong>pH</strong>: 6.50 – 8.50 (ไม่มีหน่วย)</div>
+        <div class="legend-chip"><span class="dot" style="background:var(--c-ec)"></span><strong>EC</strong>: ≤ 2,000.00 µS/cm</div>
+        <div class="legend-chip"><span class="dot" style="background:var(--c-do)"></span><strong>DO</strong>: ≥ 2.00 mg/L</div>
+        <div class="legend-chip"><span class="dot" style="background:var(--c-tds)"></span><strong>TDS</strong>: ≤ 1,300.00 mg/L</div>
+        <div class="legend-chip"><span class="dot" style="background:var(--c-sal)"></span><strong>Salinity</strong>: ≤ 1.00 g/L</div>
       </div>
 
       <!-- แถบเปิด-ปิดค่าคุณภาพน้ำบนกราฟ -->
@@ -714,98 +754,294 @@ function doPost(e) {
       </div>
     </section>
 
-    <!-- คำอธิบายมาตรฐานน้ำจืด น้ำกร่อย น้ำทะเล และความเหมาะสมในการใช้งาน -->
+    <!-- เกณฑ์มาตรฐานคุณภาพน้ำ 6 พารามิเตอร์ กรมชลประทาน และเกณฑ์อ้างอิงครบชุดตามเอกสารแนบ -->
     <section class="card">
-      <h2 style="margin:0 0 12px; font-size:1.15rem;">มาตรฐานจำแนกประเภทน้ำ (น้ำจืด • น้ำกร่อย • น้ำทะเล) และความเหมาะสมในการใช้งาน</h2>
-      
+      <h2 style="margin:0 0 6px; font-size:1.2rem; color:var(--primary-dark);">📘 เกณฑ์มาตรฐานคุณภาพน้ำ 6 พารามิเตอร์ กรมชลประทาน (ฉบับครบถ้วน)</h2>
+      <p style="margin:0 0 12px; font-size:0.88rem; color:var(--muted);">จัดทำโดย ฝ่ายจัดสรรน้ำและปรับปรุงระบบชลประทาน โครงการชลประทานฉะเชิงเทรา</p>
+
+      <div class="def-grid" style="margin-bottom:14px;">
+        <div class="def-card">
+          <h4>💧 ทำไมต้องตรวจวัดทั้ง 6 พารามิเตอร์?</h4>
+          <p>เพราะคุณภาพน้ำไม่ได้ขึ้นอยู่กับค่าความเค็มเพียงอย่างเดียว แต่ยังมีปัจจัยด้านสภาพทางกายภาพ เคมี และความเหมาะสมต่อสิ่งมีชีวิตในน้ำ</p>
+          <ul>
+            <li><strong>อุณหภูมิ (Temp) และ pH:</strong> ตรวจสอบสภาพพื้นฐานของน้ำ</li>
+            <li><strong>DO:</strong> เฝ้าระวังภาวะออกซิเจนต่ำ ซึ่งอาจเกี่ยวข้องกับปัญหาน้ำเสีย</li>
+            <li><strong>EC, Salinity และ TDS:</strong> ติดตามสารละลายและเกลือในน้ำ โดยเฉพาะความเสี่ยงต่อพื้นที่การเกษตร</li>
+          </ul>
+          <div class="ref-note">
+            ทั้งนี้ <strong>EC, Salinity และ TDS มีความสัมพันธ์กัน</strong> เครื่องตรวจวัดบางรุ่นคำนวณค่าบางพารามิเตอร์จากค่าความนำไฟฟ้า จึงไม่ได้หมายความว่าเป็นการตรวจสารคนละประเภททั้งหมด<br>
+            <span style="display:block; margin-top:4px;">กรมชลประทานกำหนดให้มีการติดตามตรวจวัดคุณภาพน้ำในอ่างเก็บน้ำและทางน้ำชลประทาน โดยใช้ <strong>ดัชนีคุณภาพน้ำพื้นฐาน 6 พารามิเตอร์</strong> เพื่อประเมินสภาพน้ำ เฝ้าระวังการเปลี่ยนแปลงของคุณภาพน้ำ และสนับสนุนการบริหารจัดการน้ำให้เหมาะสมกับการใช้ประโยชน์ โดยเฉพาะภาคการเกษตร</span>
+          </div>
+        </div>
+
+        <div class="def-card">
+          <h4>🧪 เกณฑ์มาตรฐานคุณภาพน้ำด้านการชลประทาน 6 พารามิเตอร์</h4>
+          <div class="table-wrap" style="margin-top:6px;">
+            <table style="min-width:100%;">
+              <thead>
+                <tr>
+                  <th>ลำดับ</th>
+                  <th style="text-align:left;">ดัชนีคุณภาพน้ำ</th>
+                  <th>หน่วย</th>
+                  <th>เกณฑ์กรมชลประทาน</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td style="text-align:left; font-weight:600;">อุณหภูมิ (Temperature)</td><td>°C</td><td><strong>≤ 40</strong></td></tr>
+                <tr><td>2</td><td style="text-align:left; font-weight:600;">ความเป็นกรด-ด่าง (pH)</td><td>ไม่มีหน่วย</td><td><strong>6.5 – 8.5</strong></td></tr>
+                <tr><td>3</td><td style="text-align:left; font-weight:600;">การนำไฟฟ้า (EC)</td><td>µS/cm</td><td><strong>≤ 2,000</strong></td></tr>
+                <tr><td>4</td><td style="text-align:left; font-weight:600;">ออกซิเจนละลายในน้ำ (DO)</td><td>mg/L</td><td><strong>≥ 2</strong></td></tr>
+                <tr><td>5</td><td style="text-align:left; font-weight:600;">ของแข็งละลายน้ำทั้งหมด (TDS)</td><td>mg/L</td><td><strong>≤ 1,300</strong></td></tr>
+                <tr><td>6</td><td style="text-align:left; font-weight:600;">ความเค็ม (Salinity)</td><td>g/L</td><td><strong>≤ 1.0</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="ref-warn">
+            <strong>❗ ข้อควรระวัง:</strong> ค่า <strong>DO ที่ 2 mg/L</strong> แม้จะผ่านเกณฑ์ด้านการชลประทาน แต่ยัง<strong>ต่ำกว่าเกณฑ์ที่เหมาะสมสำหรับการเลี้ยงปลาและกุ้ง</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- ตารางเปรียบเทียบเกณฑ์คุณภาพน้ำสำหรับการเพาะปลูก บ่อปลา และบ่อกุ้ง -->
+      <h3 style="margin:14px 0 8px; font-size:1.05rem; color:var(--primary-dark);">🌱🐟 ตารางเปรียบเทียบเกณฑ์คุณภาพน้ำสำหรับการเพาะปลูก บ่อปลา และบ่อกุ้ง</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="text-align:left;">ดัชนีคุณภาพน้ำ</th>
+              <th>เกณฑ์กรมชลประทาน</th>
+              <th>เพาะปลูกพืช (แนะนำ)</th>
+              <th>บ่อปลาน้ำจืด</th>
+              <th>บ่อกุ้งขาว</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align:left; font-weight:600;">อุณหภูมิ (°C)</td>
+              <td>≤ 40</td>
+              <td>≤ 40*</td>
+              <td>25 – 32</td>
+              <td>28 – 32</td>
+            </tr>
+            <tr>
+              <td style="text-align:left; font-weight:600;">pH</td>
+              <td>6.5 – 8.5</td>
+              <td>6.5 – 8.4</td>
+              <td>6.5 – 8.5</td>
+              <td>7.5 – 8.0</td>
+            </tr>
+            <tr>
+              <td style="text-align:left; font-weight:600;">EC (µS/cm)</td>
+              <td>≤ 2,000</td>
+              <td>&lt; 700</td>
+              <td>≤ 1,500**</td>
+              <td>ตามระดับความเค็ม</td>
+            </tr>
+            <tr>
+              <td style="text-align:left; font-weight:600;">DO (mg/L)</td>
+              <td>≥ 2</td>
+              <td>≥ 2*</td>
+              <td>≥ 4</td>
+              <td>&gt; 5</td>
+            </tr>
+            <tr>
+              <td style="text-align:left; font-weight:600;">TDS (mg/L)</td>
+              <td>≤ 1,300</td>
+              <td>&lt; 450</td>
+              <td>พิจารณาตามชนิดปลา</td>
+              <td>ตามระดับความเค็ม</td>
+            </tr>
+            <tr>
+              <td style="text-align:left; font-weight:600;">Salinity (ppt หรือ g/L)</td>
+              <td>≤ 1.0</td>
+              <td>≤ 0.75</td>
+              <td>≤ 0.5**</td>
+              <td>2 – 35</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ref-note">
+        <strong>หมายเหตุประกอบตารางเปรียบเทียบ:</strong><br>
+        • <code>*</code> ใช้เกณฑ์ชลประทานเพื่อคัดกรองเบื้องต้น ไม่ใช่ค่าที่เหมาะสมที่สุดสำหรับพืชทุกชนิด<br>
+        • <code>**</code> อ้างอิงช่วงที่เหมาะสมจากรายงานตรวจวัดคุณภาพน้ำบ่อปลานิลของกรมประมง ไม่ใช่ข้อกำหนดสำหรับปลาทุกชนิด<br>
+        • ตารางนี้เป็นการรวบรวมเกณฑ์จาก <strong>กรมชลประทาน กรมประมง กรมส่งเสริมการเกษตร และองค์การอาหารและเกษตรแห่งสหประชาชาติ (FAO)</strong> ไม่ใช่มาตรฐานบังคับฉบับเดียวกันทั้งหมด
+      </div>
+
+      <!-- เกณฑ์เฝ้าระวังความเค็ม & เกณฑ์ DO สำหรับสัตว์น้ำ -->
+      <div class="def-grid" style="margin-top:14px;">
+        <div class="def-card">
+          <h4>🌾 เกณฑ์เฝ้าระวังความเค็มสำหรับพื้นที่เพาะปลูก</h4>
+          <p style="font-size:0.83rem; color:var(--muted); margin-bottom:6px;">อ้างอิงการแบ่งระดับเฝ้าระวังของกรมส่งเสริมการเกษตร</p>
+          <div class="table-wrap">
+            <table style="min-width:100%;">
+              <thead>
+                <tr>
+                  <th>ระดับเฝ้าระวัง</th>
+                  <th>ค่าความเค็ม (g/L)</th>
+                  <th style="text-align:left;">คำแนะนำและผลกระทบต่อพืช</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge sal-lvl-1">ระดับที่ 1 : ปกติ</span></td>
+                  <td><strong>0.00 – 0.75 g/L</strong></td>
+                  <td style="text-align:left;">ความเค็มอยู่ในระดับปกติสำหรับการเกษตรทั่วไป</td>
+                </tr>
+                <tr>
+                  <td><span class="badge sal-lvl-2">ระดับที่ 2 : เฝ้าระวัง</span></td>
+                  <td><strong>0.76 – 0.99 g/L</strong></td>
+                  <td style="text-align:left;">เฝ้าระวังไม้ดอกและพืชผัก</td>
+                </tr>
+                <tr>
+                  <td><span class="badge sal-lvl-3">ระดับที่ 3 : เฝ้าระวังสูง</span></td>
+                  <td><strong>1.00 – 1.99 g/L</strong></td>
+                  <td style="text-align:left;">เฝ้าระวังไม้ดอก พืชผัก และข้าว</td>
+                </tr>
+                <tr>
+                  <td><span class="badge sal-lvl-4">ระดับที่ 4 : เสี่ยงสูง</span></td>
+                  <td><strong>ตั้งแต่ประมาณ 2.00 g/L</strong></td>
+                  <td style="text-align:left;">เฝ้าระวังไม้ดอก พืชผัก ข้าว และไม้ผล</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="def-card">
+          <h4>🐟 เกณฑ์ออกซิเจนละลายในน้ำ (DO) สำหรับสัตว์น้ำ</h4>
+          <p style="font-size:0.83rem; color:var(--muted); margin-bottom:6px;">แนวทางการประเมินความปลอดภัยของปลาและกุ้ง</p>
+          <div class="table-wrap">
+            <table style="min-width:100%;">
+              <thead>
+                <tr>
+                  <th>ระดับออกซิเจนละลายในน้ำ (mg/L)</th>
+                  <th style="text-align:left;">การประเมินสำหรับสัตว์น้ำ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge badge-ok">มากกว่า 5</span></td>
+                  <td style="text-align:left;">เหมาะสมสำหรับปลาและกุ้งโดยทั่วไป</td>
+                </tr>
+                <tr>
+                  <td><span class="badge" style="background:#e0f2fe; color:#0369a1;">4 – 5</span></td>
+                  <td style="text-align:left;">ผ่านเกณฑ์ขั้นต่ำสำหรับบ่อปลาน้ำจืด</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-low">2 – น้อยกว่า 4</span></td>
+                  <td style="text-align:left;">เสี่ยงต่อภาวะขาดออกซิเจน</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-high">น้อยกว่า 2</span></td>
+                  <td style="text-align:left;">อันตรายต่อสัตว์น้ำ ควรเร่งแก้ไข</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="ref-note">
+            <strong>🕒 ข้อแนะนำการตรวจวัด:</strong> ควรตรวจวัด <strong>DO ในช่วงเช้ามืดและช่วงเย็น</strong> เนื่องจากปริมาณออกซิเจนในบ่อเปลี่ยนแปลงตลอดวัน
+          </div>
+        </div>
+      </div>
+
+      <!-- ค่าคุณภาพน้ำเพิ่มเติม & เกณฑ์แนะนำจังหวัดฉะเชิงเทรา -->
+      <div class="def-grid" style="margin-top:14px;">
+        <div class="def-card">
+          <h4>🔬 ค่าคุณภาพน้ำเพิ่มเติมที่ควรตรวจสำหรับบ่อปลาและบ่อกุ้ง</h4>
+          <p style="font-size:0.84rem; margin-bottom:6px;">การตรวจเพียง 6 พารามิเตอร์ของกรมชลประทานยังไม่เพียงพอสำหรับการรับรองความปลอดภัยของสัตว์น้ำ</p>
+          <div class="table-wrap">
+            <table style="min-width:100%;">
+              <thead>
+                <tr>
+                  <th style="text-align:left;">ดัชนีเพิ่มเติม</th>
+                  <th>บ่อปลาน้ำจืด</th>
+                  <th>บ่อกุ้งขาว</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td style="text-align:left; font-weight:600;">แอมโมเนียรวม (TAN)</td><td>≤ 0.5 mg/L</td><td>ต้องตรวจร่วมกับ pH และอุณหภูมิ</td></tr>
+                <tr><td style="text-align:left; font-weight:600;">แอมโมเนียอิสระ (NH₃)</td><td>ควรอยู่ในระดับต่ำ</td><td>&lt; 0.1 mg/L</td></tr>
+                <tr><td style="text-align:left; font-weight:600;">ความเป็นด่าง (Alkalinity)</td><td>25 – 500 mg/L*</td><td>&gt; 100 mg/L</td></tr>
+                <tr><td style="text-align:left; font-weight:600;">ความกระด้าง (Hardness)</td><td>100 – 300 mg/L*</td><td>&gt; 150 mg/L</td></tr>
+                <tr><td style="text-align:left; font-weight:600;">ไฮโดรเจนซัลไฟด์ (H₂S)</td><td>ควรอยู่ในระดับต่ำมาก</td><td>&lt; 0.002 mg/L</td></tr>
+                <tr><td style="text-align:left; font-weight:600;">ความโปร่งใสของน้ำ</td><td>30 – 60 cm*</td><td>20 – 40 cm</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:0.8rem; color:var(--muted); margin-top:6px;">* ตัวอย่างช่วงอ้างอิงจากรายงานบ่อปลานิล โดยความเป็นด่างและความกระด้างคิดเทียบเป็น CaCO₃</p>
+        </div>
+
+        <div class="def-card" style="background:#f4faff; border-color:#bae6fd;">
+          <h4>📋 เกณฑ์แนะนำสำหรับรายงานสถานการณ์น้ำจังหวัดฉะเชิงเทรา</h4>
+          <p style="font-size:0.85rem;">แหล่งน้ำจืดที่ต้องส่งน้ำสนับสนุนทั้งพื้นที่เพาะปลูก บ่อปลา และเป็นน้ำต้นทุนสำหรับบ่อกุ้ง แนะนำให้กำหนดเกณฑ์คัดกรองที่เข้มงวดกว่าเกณฑ์ชลประทาน ดังนี้</p>
+          <strong style="display:block; margin-top:8px; color:#0c4a6e; font-size:0.92rem;">ค่าเป้าหมายคุณภาพน้ำจืดสำหรับการใช้งานร่วมกัน</strong>
+          <div class="target-grid">
+            <div class="target-item"><div class="t-name">🌡️ อุณหภูมิ</div><div class="t-val">28 – 32</div><div class="t-unit">°C</div></div>
+            <div class="target-item"><div class="t-name">🧪 ความเป็นกรด-ด่าง</div><div class="t-val">7.5 – 8.0</div><div class="t-unit">pH</div></div>
+            <div class="target-item"><div class="t-name">⚡ การนำไฟฟ้า</div><div class="t-val">&lt; 700</div><div class="t-unit">µS/cm</div></div>
+            <div class="target-item"><div class="t-name">🫧 ออกซิเจนละลายน้ำ</div><div class="t-val">&gt; 5.0</div><div class="t-unit">mg/L</div></div>
+            <div class="target-item"><div class="t-name">💠 ของแข็งละลายน้ำ</div><div class="t-val">&lt; 450</div><div class="t-unit">mg/L</div></div>
+            <div class="target-item"><div class="t-name">🌊 ความเค็ม</div><div class="t-val">≤ 0.50</div><div class="t-unit">g/L</div></div>
+          </div>
+          <div class="ref-note" style="background:#e0f2fe; border-left-color:#0284c7; margin-top:10px;">
+            ✅ <strong>หมายเหตุ:</strong> เกณฑ์เสนอแนะสำหรับเฝ้าระวังน้ำต้นทุน ไม่ใช่เกณฑ์ทางราชการฉบับใหม่ และ<strong>ต้องปรับความเค็มกับแร่ธาตุก่อนนำไปใช้เลี้ยงกุ้งขาว</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- มาตรฐานจำแนกประเภทน้ำและนิยาม 6 พารามิเตอร์ -->
+    <section class="card">
+      <h2 style="margin:0 0 12px; font-size:1.15rem;">มาตรฐานจำแนกประเภทน้ำ (น้ำจืด • น้ำกร่อย • น้ำทะเล) และนิยาม 6 พารามิเตอร์</h2>
       <div class="water-type-grid">
         <div class="wt-card wt-fresh">
           <h4 style="margin:0 0 6px; color:#166534;">💧 1. น้ำจืด (Freshwater)</h4>
           <p style="margin:0; font-size:0.88rem;">
-            <strong>ค่าความเค็ม (Sal):</strong> ไม่เกิน 0.50 กรัม/ลิตร (ppt)<br>
-            <strong>ค่าความนำไฟฟ้า (EC):</strong> น้อยกว่า 1,000 ไมโครโม/ซม.<br>
-            <strong>ค่าของแข็งละลายน้ำ (TDS):</strong> น้อยกว่า 650 มก./ลิตร<br>
-            <strong>ลักษณะและการใช้ประโยชน์:</strong> เป็นน้ำตามแม่น้ำลำคลองทั่วไป เหมาะสำหรับนำมาผลิตน้ำประปา ใช้ในครัวเรือน รดน้ำพืชผักผลไม้ทุกชนิด และเลี้ยงปลาน้ำจืด
+            <strong>ค่าความเค็ม (Salinity):</strong> ไม่เกิน 0.50 g/L (ppt) • <strong>EC:</strong> น้อยกว่า 1,000 µS/cm • <strong>TDS:</strong> น้อยกว่า 650 mg/L<br>
+            <strong>การใช้ประโยชน์:</strong> เหมาะสำหรับน้ำต้นทุนผลิตน้ำประปา เพาะปลูกพืช (เกณฑ์แนะนำ Sal ≤ 0.75 g/L, EC &lt; 700 µS/cm) และบ่อปลาน้ำจืด (Sal ≤ 0.50 g/L)
           </p>
         </div>
         <div class="wt-card wt-brackish">
           <h4 style="margin:0 0 6px; color:#9a5b00;">🌊 2. น้ำกร่อย (Brackish Water)</h4>
           <p style="margin:0; font-size:0.88rem;">
-            <strong>ค่าความเค็ม (Sal):</strong> มากกว่า 0.50 ถึง 30.00 กรัม/ลิตร (ppt)<br>
-            <strong>ค่าความนำไฟฟ้า (EC):</strong> 1,000 – 45,000 ไมโครโม/ซม.<br>
-            <strong>ค่าของแข็งละลายน้ำ (TDS):</strong> 650 – 30,000 มก./ลิตร<br>
-            <strong>ลักษณะและการใช้ประโยชน์:</strong> มักเกิดบริเวณปากแม่น้ำหรือช่วงน้ำทะเลหนุน <strong>ไม่ควรนำมาดื่มหรือรดน้ำพืชทั่วไป</strong> แต่เหมาะสำหรับเพาะเลี้ยงสัตว์น้ำกร่อย เช่น กุ้งขาว ปลากะพงขาว ปูทะเล
+            <strong>ค่าความเค็ม (Salinity):</strong> มากกว่า 0.50 ถึง 30.00 g/L (ppt) • <strong>EC:</strong> 1,000 – 45,000 µS/cm<br>
+            <strong>การใช้ประโยชน์:</strong> เกิดช่วงน้ำทะเลหนุน <strong>ไม่ควรนำมาดื่มหรือรดน้ำพืชทั่วไป</strong> สำหรับบ่อกุ้งขาวต้องการความเค็มช่วง 2 – 35 ppt และต้องปรับความเค็มกับแร่ธาตุก่อนนำน้ำต้นทุนไปใช้
           </p>
         </div>
         <div class="wt-card wt-sea">
           <h4 style="margin:0 0 6px; color:#1e40af;">⚓ 3. น้ำทะเล (Seawater)</h4>
           <p style="margin:0; font-size:0.88rem;">
-            <strong>ค่าความเค็ม (Sal):</strong> มากกว่า 30.00 กรัม/ลิตรขึ้นไป (เฉลี่ย ~35.00 ppt)<br>
-            <strong>ค่าความนำไฟฟ้า (EC):</strong> มากกว่า 45,000 ไมโครโม/ซม.<br>
-            <strong>ค่าของแข็งละลายน้ำ (TDS):</strong> มากกว่า 30,000 มก./ลิตร<br>
-            <strong>ลักษณะและการใช้ประโยชน์:</strong> มีความเค็มสูงมาก ใช้สำหรับระบบนิเวศทางทะเล การทำนาเกลือ และการเพาะเลี้ยงสัตว์น้ำเค็มชายฝั่ง ห้ามใช้รดพืชหรืออุปโภคบริโภคโดยตรง
+            <strong>ค่าความเค็ม (Salinity):</strong> มากกว่า 30.00 g/L ขึ้นไป (เฉลี่ย ~35.00 ppt) • <strong>EC:</strong> มากกว่า 45,000 µS/cm<br>
+            <strong>การใช้ประโยชน์:</strong> ใช้สำหรับระบบนิเวศทางทะเลและการเพาะเลี้ยงสัตว์น้ำเค็มชายฝั่ง ห้ามใช้รดพืชหรืออุปโภคบริโภคโดยตรง
           </p>
         </div>
       </div>
 
-      <h3 style="margin:14px 0 10px; font-size:1.05rem; color:var(--primary-dark);">เกณฑ์คุณภาพน้ำที่เหมาะสมต่อการดำรงชีวิตประจำวัน การเพาะปลูก และการเลี้ยงสัตว์</h3>
       <div class="def-grid">
         <div class="def-card">
-          <h4>🏡 1. การใช้ชีวิตประจำวัน (อุปโภค-บริโภค)</h4>
-          <ul>
-            <li><strong>pH:</strong> 6.50 – 8.50 (ไม่เป็นกรดกัดกร่อนท่อ หรือด่างจนระคายเคืองผิวหนัง)</li>
-            <li><strong>ความเค็ม (Sal) / TDS:</strong> ควรเป็นน้ำจืด (Sal ≤ 0.50 ก./ล. และ TDS ≤ 500–600 มก./ล. เพื่อไม่ให้มีรสกร่อยหรือเกิดตะกรันในเครื่องใช้ไฟฟ้า)</li>
-            <li><strong>ออกซิเจนละลายน้ำ (DO):</strong> ควรสูงกว่า 4.00 มก./ลิตร น้ำจะใสสะอาด ไม่มีกลิ่นเหม็นเน่า สามารถนำไปผ่านระบบกรองและฆ่าเชื้อเพื่อใช้อุปโภคบริโภคได้</li>
-          </ul>
+          <h4><span class="dot" style="background:var(--c-temp)"></span>1. อุณหภูมิ (Temperature)</h4>
+          <p><strong>เกณฑ์ชลประทาน:</strong> ≤ 40 °C • <strong>เป้าหมายน้ำจืด จ.ฉะเชิงเทรา:</strong> 28–32 °C • ตรวจสอบสภาพทางกายภาพพื้นฐานของน้ำ มีผลต่ออัตราการละลายของออกซิเจนและเมแทบอลิซึมของสัตว์น้ำ</p>
         </div>
         <div class="def-card">
-          <h4>🌱 2. การเพาะปลูกและเกษตรกรรม</h4>
-          <ul>
-            <li><strong>pH:</strong> 6.00 – 8.00 (ช่วยให้รากพืชดูดซึมธาตุอาหารในดินได้ดีที่สุด)</li>
-            <li><strong>ค่าความนำไฟฟ้า (EC) และความเค็ม (Sal):</strong>
-              <br>• <em>พืชทั่วไป / ผัก / ไม้ผล:</em> EC ไม่ควรเกิน <strong>750 – 1,000</strong> ไมโครโม/ซม. (Sal ≤ 0.50)
-              <br>• <em>ข้าวและพืชทนเค็มปานกลาง:</em> EC ไม่ควรเกิน <strong>2,000</strong> ไมโครโม/ซม. (Sal ≤ 1.00) หากเกินกว่านี้ใบจะไหม้ ข้าวเมล็ดลีบ และดินเสื่อมสภาพ
-            </li>
-            <li><strong>ออกซิเจนละลายน้ำ (DO):</strong> ≥ 2.00 – 3.00 มก./ลิตร ป้องกันรากพืชเน่าเสีย</li>
-          </ul>
+          <h4><span class="dot" style="background:var(--c-ph)"></span>2. ความเป็นกรด-ด่าง (pH)</h4>
+          <p><strong>เกณฑ์ชลประทาน:</strong> 6.5 – 8.5 (ไม่มีหน่วย) • <strong>เป้าหมายน้ำจืด จ.ฉะเชิงเทรา:</strong> 7.5 – 8.0 • ตรวจสอบสภาพทางเคมีพื้นฐานของน้ำ และใช้ประเมินร่วมกับแอมโมเนียรวม (TAN) ในบ่อเลี้ยงสัตว์น้ำ</p>
         </div>
         <div class="def-card">
-          <h4>🐟 3. การเลี้ยงสัตว์น้ำและปศุสัตว์</h4>
-          <ul>
-            <li><strong>การเพาะเลี้ยงสัตว์น้ำ (ปลา / กุ้ง):</strong>
-              <br>• <em>DO (สำคัญที่สุด):</em> ควรอยู่ที่ <strong>4.00 – 5.00 มก./ลิตรขึ้นไป</strong> (หากต่ำกว่า 2.00 ปลาจะลอยหัวขาดอากาศตาย)
-              <br>• <em>pH:</em> 6.50 – 8.50 (เหมาะสมสุด 7.50 – 8.50)
-              <br>• <em>ความเค็ม:</em> ปลาน้ำจืด ≤ 1.00 ก./ล. / สัตว์น้ำกร่อย 5.00 – 25.00 ก./ล.
-            </li>
-            <li><strong>น้ำดื่มสำหรับปศุสัตว์ (โค กระบือ สุกร ไก่):</strong> ควรมีค่า TDS ต่ำกว่า 1,000 – 1,300 มก./ลิตร (EC ≤ 2,000) และสะอาดปราศจากน้ำเน่าเสีย</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- นิยามของแต่ละค่าการตรวจวัด -->
-    <section class="card">
-      <h2 style="margin:0 0 12px; font-size:1.15rem;">นิยามของแต่ละค่าการตรวจวัด (เข้าใจง่ายสำหรับประชาชนทั่วไป)</h2>
-      <div class="def-grid">
-        <div class="def-card">
-          <h4><span class="dot" style="background:var(--c-ph)"></span>1. ค่าความเป็นกรด-ด่าง (pH)</h4>
-          <p><strong>เกณฑ์ปกติ:</strong> 6.50 – 8.50 • บอกว่าน้ำเป็นกรดหรือเป็นด่าง หากต่ำกว่า 6.50 น้ำจะค่อนข้างเป็นกรด (อาจระคายเคืองหรือกัดกร่อน) หากสูงกว่า 8.50 จะเป็นด่างมากขึ้น</p>
+          <h4><span class="dot" style="background:var(--c-ec)"></span>3. การนำไฟฟ้า (EC)</h4>
+          <p><strong>เกณฑ์ชลประทาน:</strong> ≤ 2,000 µS/cm • <strong>เพาะปลูกพืชแนะนำ / เป้าหมาย จ.ฉะเชิงเทรา:</strong> &lt; 700 µS/cm • ติดตามสารละลายและเกลือในน้ำ มีความสัมพันธ์กับค่า Salinity และ TDS</p>
         </div>
         <div class="def-card">
-          <h4><span class="dot" style="background:var(--c-ec)"></span>2. ค่าความนำไฟฟ้า (EC)</h4>
-          <p><strong>เกณฑ์ปกติ:</strong> ไม่เกิน 2,000.00 ไมโครโม/ซม. • บอกความสามารถของน้ำในการนำกระแสไฟฟ้า ซึ่งแปรผันตามเกลือแร่และไอออนที่ละลายอยู่ หากสูงมากมักบ่งชี้ว่ามีน้ำกร่อย/น้ำเค็มปน หรือมีสารละลายสูง</p>
+          <h4><span class="dot" style="background:var(--c-do)"></span>4. ออกซิเจนละลายในน้ำ (DO)</h4>
+          <p><strong>เกณฑ์ชลประทาน:</strong> ≥ 2 mg/L • <strong>เป้าหมายน้ำจืด จ.ฉะเชิงเทรา / กุ้งขาว:</strong> &gt; 5.0 mg/L (บ่อปลาน้ำจืด ≥ 4 mg/L) • เฝ้าระวังภาวะออกซิเจนต่ำและปัญหาน้ำเสีย ควรตรวจวัดช่วงเช้ามืดและช่วงเย็น</p>
         </div>
         <div class="def-card">
-          <h4><span class="dot" style="background:var(--c-sal)"></span>3. ค่าความเค็ม (Salinity / Sal)</h4>
-          <p><strong>เกณฑ์ปกติ:</strong> ไม่เกิน 1.00 กรัม/ลิตร • บอกระดับความเค็มของน้ำ หากเกิน 1.00 กรัม/ลิตร อาจส่งผลต่อพืชผลทางการเกษตรที่ไวต่อความเค็มและการใช้น้ำอุปโภคบริโภค</p>
+          <h4><span class="dot" style="background:var(--c-tds)"></span>5. ของแข็งละลายน้ำทั้งหมด (TDS)</h4>
+          <p><strong>เกณฑ์ชลประทาน:</strong> ≤ 1,300 mg/L • <strong>เพาะปลูกพืชแนะนำ / เป้าหมาย จ.ฉะเชิงเทรา:</strong> &lt; 450 mg/L • ติดตามปริมาณแร่ธาตุและเกลือที่ละลายในน้ำ</p>
         </div>
         <div class="def-card">
-          <h4><span class="dot" style="background:var(--c-do)"></span>4. ค่าออกซิเจนละลายน้ำ (DO)</h4>
-          <p><strong>เกณฑ์ปกติ:</strong> ไม่ต่ำกว่า 2.00 มิลลิกรัม/ลิตร • คือปริมาณออกซิเจนที่ละลายอยู่ในน้ำ สัตว์น้ำและสิ่งมีชีวิตในน้ำต้องใช้หายใจ หากต่ำกว่า 2.00 มก./ลิตร แปลว่าออกซิเจนน้อย เสี่ยงต่อสัตว์น้ำและเกิดน้ำเน่าเสียได้ง่าย</p>
-        </div>
-        <div class="def-card">
-          <h4><span class="dot" style="background:var(--c-tds)"></span>5. ค่าของแข็งละลายน้ำ (TDS)</h4>
-          <p><strong>เกณฑ์ปกติ:</strong> ไม่เกิน 1,300.00 มิลลิกรัม/ลิตร • คือปริมาณแร่ธาตุ เกลือ และสารอินทรีย์/อนินทรีย์ที่ละลายปนอยู่ในน้ำ หากสูงเกินเกณฑ์น้ำอาจมีรสกร่อยหรือขุ่นมัวเมื่อระเหยแห้ง</p>
+          <h4><span class="dot" style="background:var(--c-sal)"></span>6. ความเค็ม (Salinity)</h4>
+          <p><strong>เกณฑ์ชลประทาน:</strong> ≤ 1.0 g/L • <strong>เป้าหมายน้ำจืด จ.ฉะเชิงเทรา / บ่อปลาน้ำจืด:</strong> ≤ 0.50 g/L • แบ่งการเฝ้าระวังการเกษตรเป็น 4 ระดับ (ปกติ 0.00–0.75, เฝ้าระวัง 0.76–0.99, เฝ้าระวังสูง 1.00–1.99, เสี่ยงสูง ≥ 2.00 g/L)</p>
         </div>
       </div>
     </section>
@@ -1040,15 +1276,20 @@ function doPost(e) {
       }
       if (param === "ec") {
         if (v > 2000) return { code: "high", label: `สูงกว่าเกณฑ์ (${fmt2(v)})`, cls: "badge-high" };
-        return { code: "ok", label: `ปกติ (${fmt2(v)})`, cls: "badge-ok" };
+        if (v >= 700) return { code: "watch", label: `ผ่านเกณฑ์ชลประทาน (${fmt2(v)})`, cls: "badge-ok" };
+        return { code: "ok", label: `ปกติ/น้ำจืดดี (${fmt2(v)})`, cls: "badge-ok" };
       }
       if (param === "sal") {
-        if (v > 1.0) return { code: "high", label: `สูงกว่าเกณฑ์ (${fmt2(v)})`, cls: "badge-high" };
-        return { code: "ok", label: `ปกติ (${fmt2(v)})`, cls: "badge-ok" };
+        if (v >= 2.0) return { code: "high", label: `ระดับ 4 เสี่ยงสูง (${fmt2(v)})`, cls: "badge-high" };
+        if (v > 1.0) return { code: "high", label: `เกินเกณฑ์/ระดับ 3 (${fmt2(v)})`, cls: "badge-high" };
+        if (v > 0.75) return { code: "watch", label: `ระดับ 2 เฝ้าระวัง (${fmt2(v)})`, cls: "badge-low" };
+        return { code: "ok", label: `ระดับ 1 ปกติ (${fmt2(v)})`, cls: "badge-ok" };
       }
       if (param === "do") {
-        if (v < 2.0) return { code: "low", label: `ต่ำกว่าเกณฑ์ (${fmt2(v)})`, cls: "badge-low" };
-        return { code: "ok", label: `ปกติ (${fmt2(v)})`, cls: "badge-ok" };
+        if (v < 2.0) return { code: "low", label: `อันตราย/ต่ำกว่า 2 (${fmt2(v)})`, cls: "badge-high" };
+        if (v < 4.0) return { code: "watch", label: `ผ่านชลประทาน/สัตว์น้ำเสี่ยง (${fmt2(v)})`, cls: "badge-low" };
+        if (v <= 5.0) return { code: "ok", label: `ผ่านขั้นต่ำบ่อปลา (${fmt2(v)})`, cls: "badge-ok" };
+        return { code: "ok", label: `เหมาะสมทุกประเภท (${fmt2(v)})`, cls: "badge-ok" };
       }
       if (param === "tds") {
         if (v > 1300) return { code: "high", label: `สูงกว่าเกณฑ์ (${fmt2(v)})`, cls: "badge-high" };
@@ -1504,76 +1745,86 @@ function doPost(e) {
       const minPh = Math.min(...sorted.map(r => r.ph));
       const maxPh = Math.max(...sorted.map(r => r.ph));
 
+      // เกณฑ์เฝ้าระวังความเค็ม 4 ระดับ (กรมส่งเสริมการเกษตร) + เกณฑ์กรมชลประทาน (Sal <= 1.0, EC <= 2000)
+      const salLvl4Days = sorted.filter(r => r.sal >= 2.0).length;
       const highSalDays = sorted.filter(r => r.sal > 1.0 || r.ec > 2000).length;
-      const watchSalDays = sorted.filter(r => (r.sal > 0.5 && r.sal <= 1.0) || (r.ec > 1000 && r.ec <= 2000)).length;
+      const watchSalDays = sorted.filter(r => (r.sal > 0.75 && r.sal <= 1.0) || (r.ec >= 700 && r.ec <= 2000)).length;
+
+      // เกณฑ์ DO (กรมชลประทาน >= 2 mg/L, สัตว์น้ำ: <2 อันตราย, 2-<4 เสี่ยงขาดออกซิเจน, 4-5 ผ่านขั้นต่ำบ่อปลาน้ำจืด, >5 เหมาะสมปลาและกุ้ง)
       const lowDoDays = sorted.filter(r => r.do < 2.0).length;
-      const watchDoDays = sorted.filter(r => r.do >= 2.0 && r.do < 3.0).length;
+      const riskDoDays = sorted.filter(r => r.do >= 2.0 && r.do < 4.0).length;
       const outPhDays = sorted.filter(r => r.ph < 6.5 || r.ph > 8.5).length;
 
       // 1. ประเมินสถานะไฟจราจร
       let level = "green";
-      let statusTitle = "ปลอดภัย / ใช้งานได้ตามปกติ";
-      let statusDesc = "ทุกค่าตรวจวัดอยู่ในเกณฑ์มาตรฐาน น้ำจืดคุณภาพดี เหมาะกับการเกษตร เลี้ยงสัตว์น้ำ และอุปโภคบริโภค";
+      let statusTitle = "ปลอดภัย / ใช้งานได้ตามปกติ (ผ่านเกณฑ์ชลประทานและน้ำต้นทุน)";
+      let statusDesc = "ทุกค่าตรวจวัดอยู่ในเกณฑ์มาตรฐาน เหมาะกับการเพาะปลูก เลี้ยงสัตว์น้ำ และอุปโภคบริโภค";
 
       if (highSalDays > 0 || lowDoDays > 0) {
         level = "red";
         const reasons = [];
-        if (highSalDays > 0) reasons.push(`ค่าความเค็มสูงเกินเกณฑ์ ${highSalDays} ครั้ง`);
-        if (lowDoDays > 0) reasons.push(`ออกซิเจนในน้ำต่ำกว่าเกณฑ์ ${lowDoDays} ครั้ง`);
+        if (salLvl4Days > 0) reasons.push(`ความเค็มระดับ 4 เสี่ยงสูง (≥ 2.00 g/L) ${salLvl4Days} ครั้ง`);
+        else if (highSalDays > 0) reasons.push(`ความเค็มเกินเกณฑ์ชลประทาน/ระดับ 3 (> 1.00 g/L) ${highSalDays} ครั้ง`);
+        if (lowDoDays > 0) reasons.push(`ออกซิเจนในน้ำต่ำกว่า 2.00 mg/L (อันตรายต่อสัตว์น้ำ) ${lowDoDays} ครั้ง`);
         statusTitle = "ควรหลีกเลี่ยง / งดสูบน้ำเค็มและเฝ้าระวังสัตว์น้ำชั่วคราว";
         statusDesc = `พบ${reasons.join(" และ")} โปรดตรวจสอบช่วงเวลาที่เหมาะสมก่อนนำน้ำไปใช้`;
-      } else if (watchSalDays > 0 || watchDoDays > 0 || outPhDays > 0) {
+      } else if (watchSalDays > 0 || riskDoDays > 0 || outPhDays > 0) {
         level = "yellow";
         statusTitle = "เฝ้าระวัง / ใช้น้ำอย่างระมัดระวัง";
-        statusDesc = "ภาพรวมยังพอใช้ประโยชน์ได้ แต่มีบางช่วงที่ค่าเข้าใกล้เกณฑ์เฝ้าระวังหรือมีน้ำกร่อยอ่อนปน";
+        statusDesc = "ผ่านเกณฑ์ชลประทานเบื้องต้น แต่มีบางช่วงที่ค่าเข้าสู่ระดับเฝ้าระวังพืช/สัตว์น้ำ หรือเกินเป้าหมายน้ำจืด จ.ฉะเชิงเทรา";
       }
 
       const trafficHtml = buildTrafficLightHTML(level, `${stationLabel}: ${statusTitle}`, statusDesc);
 
-      // 2. แปลตัวเลขเป็นผลกระทบจริง + แยกตามกลุ่มผู้ใช้น้ำ
+      // 2. แปลตัวเลขเป็นผลกระทบจริง + แยกตามกลุ่มผู้ใช้น้ำตามเกณฑ์ในเอกสารแนบ
       let agriText = "";
-      if (highSalDays > 0) {
+      if (salLvl4Days > 0) {
         const peakRec = sorted.reduce((best, cur) => (cur.sal > best.sal || (cur.sal === best.sal && cur.ec > best.ec)) ? cur : best, sorted[0]);
-        agriText = `พบค่าความเค็มเกินเกณฑ์ <strong>${highSalDays} ครั้ง</strong> (เฉลี่ย Sal = ${fmt2(avgSal)}, EC = ${fmt2(avgEc)} | <strong>จุดสูงสุดจริง: Sal = ${fmt2(maxSal)} ก./ล., EC = ${fmt2(maxEc)} วันที่ ${formatThaiDate(peakRec.date)}</strong>)<br>
-        <strong>ผลกระทบจริง:</strong> หากสูบน้ำช่วงเค็มจัดเข้าแปลง จะทำให้ใบข้าว/ใบพืชปลายไหม้ ข้าวตั้งท้องไม่สมบูรณ์ และสะสมเกลือในดิน<br>
-        <strong>คำแนะนำ:</strong> งดสูบน้ำช่วงน้ำขึ้นหรือช่วงที่ค่าความเค็มสูง เลือกสูบเฉพาะช่วงที่ค่าลดลงต่ำกว่า 1.00 ก./ล. และกักเก็บน้ำจืดสำรองไว้ใช้`;
+        agriText = `<strong>ความเค็มระดับ 4 (เสี่ยงสูง ≥ 2.00 g/L):</strong> พบเกินเกณฑ์ชลประทาน <strong>${highSalDays} ครั้ง</strong> (สูงสุดจริง Sal = ${fmt2(maxSal)} g/L, EC = ${fmt2(maxEc)} µS/cm วันที่ ${formatThaiDate(peakRec.date)})<br>
+        <strong>ผลกระทบจริง (เกณฑ์กรมส่งเสริมการเกษตร):</strong> ต้องเฝ้าระวัง<strong>ไม้ดอก พืชผัก ข้าว และไม้ผล</strong> ใบไหม้ ข้าวเมล็ดลีบ และดินสะสมเกลือ<br>
+        <strong>คำแนะนำ:</strong> งดสูบน้ำช่วงน้ำขึ้น/เค็มจัด เลือกสูบเฉพาะช่วงที่ค่าลดลงต่ำกว่า 0.75–1.00 g/L`;
+      } else if (highSalDays > 0) {
+        const peakRec = sorted.reduce((best, cur) => (cur.sal > best.sal || (cur.sal === best.sal && cur.ec > best.ec)) ? cur : best, sorted[0]);
+        agriText = `<strong>ความเค็มระดับ 3 (เฝ้าระวังสูง 1.00–1.99 g/L):</strong> พบเกินเกณฑ์ชลประทาน <strong>${highSalDays} ครั้ง</strong> (สูงสุดจริง Sal = ${fmt2(maxSal)} g/L, EC = ${fmt2(maxEc)} µS/cm วันที่ ${formatThaiDate(peakRec.date)})<br>
+        <strong>ผลกระทบจริง (เกณฑ์กรมส่งเสริมการเกษตร):</strong> ต้องเฝ้าระวัง<strong>ไม้ดอก พืชผัก และข้าว</strong><br>
+        <strong>คำแนะนำ:</strong> หลีกเลี่ยงการสูบน้ำเข้าแปลงในช่วงที่ค่าความเค็มสูงกว่า 1.00 g/L`;
       } else if (watchSalDays > 0) {
-        agriText = `น้ำเริ่มมีรสกร่อยอ่อนบางช่วง (Sal สูงสุด ${fmt2(maxSal)} ก./ล., EC สูงสุด ${fmt2(maxEc)})<br>
-        <strong>ผลกระทบจริง:</strong> ข้าวและพืชทั่วไปยังทนได้ แต่ผักใบอ่อน ไม้ผล และกล้วยไม้อาจชะงักการเจริญเติบโตหากรดน้ำต่อเนื่อง<br>
-        <strong>คำแนะนำ:</strong> เกษตรกรปลูกพืชอ่อนไหวต่อความเค็มควรตรวจวัดค่าน้ำก่อนเปิดน้ำเข้าแปลง`;
+        agriText = `<strong>ความเค็มระดับ 2 (เฝ้าระวัง 0.76–0.99 g/L) หรือ EC ≥ 700 µS/cm:</strong> (Sal สูงสุด ${fmt2(maxSal)} g/L, EC สูงสุด ${fmt2(maxEc)} µS/cm)<br>
+        <strong>ผลกระทบจริง:</strong> ผ่านเกณฑ์ชลประทาน (≤ 1.00 g/L) แต่เกินเกณฑ์แนะนำสำหรับเพาะปลูกพืช (EC &lt; 700 µS/cm, Sal ≤ 0.75 g/L) ต้อง<strong>เฝ้าระวังไม้ดอกและพืชผัก</strong><br>
+        <strong>คำแนะนำ:</strong> เกษตรกรปลูกไม้ดอกและพืชผักควรตรวจวัดค่าน้ำก่อนเปิดน้ำเข้าแปลง`;
       } else {
-        agriText = `น้ำจืดสนิทตลอดช่วงตรวจวัด (Sal เฉลี่ย ${fmt2(avgSal)} ก./ล., EC เฉลี่ย ${fmt2(avgEc)})<br>
-        <strong>ผลกระทบจริง:</strong> ไม่มีผลกระทบจากความเค็ม ดินไม่เสื่อมสภาพ<br>
-        <strong>คำแนะนำ:</strong> สามารถสูบน้ำไปใช้ทำนา รดพืชผัก และไม้ผลทุกชนิดได้ตามปกติ`;
+        agriText = `<strong>ความเค็มระดับ 1 (ปกติ 0.00–0.75 g/L):</strong> Sal เฉลี่ย ${fmt2(avgSal)} g/L, EC เฉลี่ย ${fmt2(avgEc)} µS/cm (ผ่านทั้งเกณฑ์ชลประทานและเป้าหมายน้ำจืด จ.ฉะเชิงเทรา)<br>
+        <strong>คำแนะนำ:</strong> ความเค็มอยู่ในระดับปกติสำหรับการเกษตรทั่วไป สูบน้ำทำนา รดพืชผัก ไม้ดอก และไม้ผลได้ตามปกติ`;
       }
 
       let fishText = "";
       if (lowDoDays > 0) {
         const minDoRec = sorted.reduce((best, cur) => cur.do < best.do ? cur : best, sorted[0]);
-        fishText = `พบออกซิเจนละลายน้ำต่ำกว่าเกณฑ์ (< 2.00 มก./ล.) จำนวน <strong>${lowDoDays} ครั้ง</strong> (เฉลี่ย ${fmt2(avgDo)} | <strong>จุดต่ำสุดจริง: ${fmt2(minDo)} มก./ล. วันที่ ${formatThaiDate(minDoRec.date)}</strong>)<br>
-        <strong>ผลกระทบจริง:</strong> โดยเฉพาะช่วงเช้ามืดหรือวันที่อากาศร้อนจัด/น้ำนิ่ง ปลาในกระชังหรือบ่อเลี้ยงจะขึ้นมาฮุบอากาศผิวน้ำ (ลอยหัว) กินอาหารน้อยลง และเสี่ยงน็อกน้ำตาย<br>
-        <strong>คำแนะนำ:</strong> เปิดเครื่องตีน้ำเพิ่มออกซิเจนทันที ลดปริมาณการให้อาหาร และไม่ปล่อยปลาหนาแน่นเกินไป`;
-      } else if (watchDoDays > 0) {
-        fishText = `ออกซิเจนผ่านเกณฑ์ขั้นต่ำแต่ค่อนข้างต่ำในบางวัน (ต่ำสุด ${fmt2(minDo)} มก./ล.)<br>
-        <strong>ผลกระทบจริง:</strong> สัตว์น้ำยังอยู่ได้แต่อาจเครียดในช่วงเช้ามืดที่ออกซิเจนในน้ำลดต่ำสุด<br>
-        <strong>คำแนะนำ:</strong> ผู้เลี้ยงปลาในกระชังควรเตรียมเครื่องเติมอากาศให้พร้อมและสังเกตอาการปลาช่วงเช้า`;
+        fishText = `<strong>DO น้อยกว่า 2.00 mg/L (อันตรายต่อสัตว์น้ำ):</strong> พบ <strong>${lowDoDays} ครั้ง</strong> (ต่ำสุดจริง ${fmt2(minDo)} mg/L วันที่ ${formatThaiDate(minDoRec.date)})<br>
+        <strong>ผลกระทบจริง:</strong> อันตรายต่อสัตว์น้ำ ควรเร่งแก้ไข ปลาในกระชัง/บ่อเลี้ยงจะลอยหัวและเสี่ยงน็อกน้ำ<br>
+        <strong>คำแนะนำ:</strong> เปิดเครื่องตีน้ำเพิ่มออกซิเจนทันที ลดอาหาร และหมั่นตรวจวัด DO ช่วงเช้ามืดและช่วงเย็น (บ่อปลาน้ำจืดควรมี DO ≥ 4 mg/L, บ่อกุ้งขาว &gt; 5 mg/L)`;
+      } else if (riskDoDays > 0) {
+        fishText = `<strong>DO ช่วง 2.00 – น้อยกว่า 4.00 mg/L (เสี่ยงต่อภาวะขาดออกซิเจน):</strong> พบ <strong>${riskDoDays} ครั้ง</strong> (ต่ำสุด ${fmt2(minDo)} mg/L)<br>
+        <strong>ข้อควรระวังตามเกณฑ์กรมชลประทาน:</strong> ค่า DO ที่ ≥ 2 mg/L แม้ผ่านเกณฑ์ชลประทาน แต่<strong>ยังต่ำกว่าเกณฑ์ที่เหมาะสมสำหรับการเลี้ยงปลา (≥ 4 mg/L) และกุ้งขาว (&gt; 5 mg/L)</strong><br>
+        <strong>คำแนะนำ:</strong> เตรียมเครื่องตีน้ำเพิ่มอากาศ ตรวจวัด DO ช่วงเช้ามืดและช่วงเย็น และตรวจพารามิเตอร์บ่อเพิ่มเติม (TAN, NH₃, Alkalinity, Hardness, H₂S)`;
+      } else if (minDo <= 5.0) {
+        fishText = `<strong>DO ช่วง 4.00 – 5.00 mg/L (ผ่านเกณฑ์ขั้นต่ำสำหรับบ่อปลาน้ำจืด):</strong> เฉลี่ย ${fmt2(avgDo)} mg/L (ต่ำสุด ${fmt2(minDo)} mg/L)<br>
+        <strong>คำแนะนำ:</strong> เหมาะสมสำหรับบ่อปลาน้ำจืด (≥ 4 mg/L) แต่หากนำเป็นน้ำต้นทุนสำหรับ<strong>บ่อกุ้งขาว</strong>ควรเติมอากาศให้ DO &gt; 5.0 mg/L และปรับความเค็มกับแร่ธาตุก่อนใช้งาน`;
       } else {
-        fishText = `ออกซิเจนละลายน้ำอยู่ในเกณฑ์ดีตลอดช่วงตรวจวัด (เฉลี่ย ${fmt2(avgDo)} มก./ล., ต่ำสุด ${fmt2(minDo)} มก./ล.)<br>
-        <strong>ผลกระทบจริง:</strong> น้ำโปร่ง สัตว์น้ำหายใจสะดวก กินอาหารได้ดี และลดโอกาสเกิดก๊าซพิษก้นบ่อ<br>
-        <strong>คำแนะนำ:</strong> เหมาะสมต่อการเลี้ยงปลาและสัตว์น้ำตามปกติ`;
+        fishText = `<strong>DO มากกว่า 5.00 mg/L (เหมาะสมสำหรับปลาและกุ้งโดยทั่วไป):</strong> เฉลี่ย ${fmt2(avgDo)} mg/L (ต่ำสุด ${fmt2(minDo)} mg/L)<br>
+        <strong>คำแนะนำ:</strong> ผ่านเป้าหมายน้ำจืด จ.ฉะเชิงเทรา (&gt; 5.0 mg/L) เหมาะสมสำหรับสัตว์น้ำโดยทั่วไป (หากนำไปเลี้ยงกุ้งขาวต้องปรับความเค็มกับแร่ธาตุก่อนใช้งาน)`;
       }
 
       let homeText = "";
-      if (outPhDays > 0 || maxSal > 0.5 || avgTds > 650) {
+      const meetsCcsTarget = (avgPh >= 7.5 && avgPh <= 8.0 && maxEc < 700 && minDo > 5.0 && avgTds < 450 && maxSal <= 0.50);
+      if (outPhDays > 0 || maxSal > 0.50 || avgTds >= 450 || maxEc >= 700) {
         const details = [];
-        if (maxSal > 0.5 || avgTds > 650) details.push(`แร่ธาตุ/ความเค็มสูงบางช่วง (TDS เฉลี่ย ${fmt2(avgTds)} มก./ล.)`);
-        if (outPhDays > 0) details.push(`ค่าความเป็นกรด-ด่าง (pH) แกว่งตัวช่วง ${fmt2(minPh)}–${fmt2(maxPh)}`);
+        if (maxSal > 0.50 || maxEc >= 700 || avgTds >= 450) details.push(`ค่าความเค็ม/แร่ธาตุเกินค่าเป้าหมายน้ำจืด จ.ฉะเชิงเทรา (Sal ≤ 0.50 g/L, EC &lt; 700 µS/cm, TDS &lt; 450 mg/L)`);
+        if (outPhDays > 0) details.push(`ค่า pH แกว่งตัวช่วง ${fmt2(minPh)}–${fmt2(maxPh)} (เกณฑ์ชลประทาน 6.5–8.5)`);
         homeText = `พบ${details.join(" และ")}<br>
-        <strong>ผลกระทบจริง:</strong> น้ำดิบอาจมีรสกร่อยเล็กน้อย ทิ้งคราบตะกรันขาวเมื่อต้มหรือระเหยแห้ง หรืออาจระคายเคืองผิวหนัง/กัดกร่อนท่อโลหะหากเป็นกรดอ่อน<br>
-        <strong>คำแนะนำ:</strong> ห้ามนำน้ำดิบไปดื่มโดยตรง ควรผ่านระบบผลิตน้ำประปาหรือเครื่องกรองน้ำที่ได้มาตรฐานก่อนอุปโภคบริโภค`;
+        <strong>คำแนะนำ:</strong> ห้ามนำน้ำดิบไปดื่มโดยตรง ควรผ่านระบบผลิตน้ำประปาหรือเครื่องกรองและปรับสภาพน้ำก่อนอุปโภคบริโภค`;
       } else {
-        homeText = `ค่าความเป็นกรด-ด่าง (pH ${fmt2(minPh)}–${fmt2(maxPh)}) และปริมาณแร่ธาตุ (TDS เฉลี่ย ${fmt2(avgTds)} มก./ล.) อยู่ในเกณฑ์มาตรฐาน<br>
-        <strong>ผลกระทบจริง:</strong> น้ำไม่เป็นกรดกัดกร่อน ไม่ทิ้งคราบเกลือ และไม่มีกลิ่นเหม็นเน่า<br>
+        homeText = `ค่า pH (${fmt2(minPh)}–${fmt2(maxPh)}), EC (${fmt2(avgEc)} µS/cm), TDS (${fmt2(avgTds)} mg/L) และ Sal (${fmt2(avgSal)} g/L) อยู่ในเกณฑ์ดี${meetsCcsTarget ? " (ผ่านค่าเป้าหมายคุณภาพน้ำจืด จ.ฉะเชิงเทรา)" : ""}<br>
         <strong>คำแนะนำ:</strong> สามารถนำไปผ่านระบบผลิตน้ำประปาหรือกรองใช้ในครัวเรือนได้ตามปกติ`;
       }
 
@@ -1600,7 +1851,7 @@ function doPost(e) {
           </div>
         </div>
         <div class="transparency-note">
-          <strong>🕒 แหล่งที่มาและข้อจำกัดข้อมูล:</strong> สรุปจากผลการลงพื้นที่ตรวจวัดของ<strong>${stationLabel}</strong> ${timeRangeText} • <em>หมายเหตุ: ค่าที่ตรวจวัดเป็นสภาพน้ำ ณ ช่วงเวลาที่เก็บตัวอย่างในแต่ละวัน อาจเปลี่ยนแปลงได้ตามจังหวะน้ำขึ้น-น้ำลง การเปิด-ปิดประตูระบายน้ำ และปริมาณฝนในพื้นที่</em>
+          <strong>🕒 แหล่งที่มาและข้อจำกัดข้อมูล:</strong> สรุปจากผลการลงพื้นที่ตรวจวัดของ<strong>${stationLabel}</strong> ${timeRangeText} • <em>หมายเหตุ: อ้างอิงเกณฑ์มาตรฐานคุณภาพน้ำ 6 พารามิเตอร์ กรมชลประทาน ร่วมกับเกณฑ์เฝ้าระวังความเค็มกรมส่งเสริมการเกษตร และเกณฑ์แนะนำรายงานสถานการณ์น้ำ จ.ฉะเชิงเทรา</em>
         </div>
       `;
     }
